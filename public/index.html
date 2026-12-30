@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px system-ui,sans-serif;background:#f7f4ee;color:#222;margin:0;padding:16px}main{max-width:900px;margin:auto}h1{color:#6b1f2a;font-size:22px}input,select,textarea,button{font:inherit;padding:9px;border:1px solid #cbbfa8;border-radius:6px;box-sizing:border-box}label{display:block;margin:10px 0}label input,textarea{width:100%}button{background:#6b1f2a;color:#fff;cursor:pointer;margin:3px}.card{background:#fff;border-radius:10px;padding:14px;margin:10px 0}</style><title>HR | Talwarsons Jewellers</title>
+<main id="app"></main>
+<script>
+const S=['Applied','Interview','Selected','On Hold','Rejected','Offer Issued','Offer Accepted','Joined'];
+const NEXT={Applied:['Interview','Rejected'],Interview:['Selected','On Hold','Rejected'],'On Hold':['Selected','Rejected'],Selected:['On Hold','Rejected'],'Offer Issued':['Offer Accepted','Rejected'],'Offer Accepted':['Joined','Rejected'],Rejected:['Applied'],Joined:[]};
+const DEF={offer:`Date: {{date}}
+
+To,
+{{name}}
+{{address}}
+Mobile: {{mobile}}
+
+Subject: Offer of Employment
+
+Dear {{name}},
+
+We are pleased to offer you the position of {{post}} in the {{department}} department at Talwarsons Jewellers.
+
+Monthly salary: Rs. {{salary}}
+Date of joining: {{joining_date}}
+
+This offer is subject to verification of your documents and references. Please sign a copy of this letter to confirm your acceptance and bring your ID proof, PAN, Aadhaar and qualification documents on the date of joining.
+
+For Talwarsons Jewellers
+
+Authorised Signatory
+
+Accepted by: ____________________   Date: ________`,
+appointment:`Date: {{date}}
+
+To,
+{{name}}
+{{address}}
+
+Subject: Appointment Letter
+
+Dear {{name}},
+
+Further to our offer, you are appointed as {{post}} in the {{department}} department of Talwarsons Jewellers with effect from {{joining_date}}, at a monthly salary of Rs. {{salary}}.
+
+You will follow the company's policies and code of conduct, keep all business and customer information confidential, and take care of company property issued to you.
+
+Terms of probation, working hours, leave and notice period: [HR to fill in]
+
+For Talwarsons Jewellers
+
+Authorised Signatory
+
+Employee signature: ____________________   Date: ________`};
+let rows=[],T={},filter='Applied',q='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const api=async(a,b)=>{const r=await fetch('/api?a='+a,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok){if(r.status==401&&a!='login')login();else alert(j.error);throw j}return j};
+function login(){app.innerHTML='<h1>HR Login</h1><form class="card" id="l"><label>ID<input id="u" required></label><label>Password<input id="p" type="password" required></label><button>Log in</button></form>';l.onsubmit=async e=>{e.preventDefault();await api('login',{id:u.value,password:p.value});load()}}
+async function load(){const j=await api('list');rows=j.rows;T={...DEF,...j.templates};draw()}
+function draw(){app.innerHTML='<h1>Talwarsons HR</h1><button onclick="navigator.clipboard.writeText(location.origin+\'/apply\');alert(\'Form link copied\')">Copy form link</button><button onclick="edit(\'offer\')">Offer format</button><button onclick="edit(\'appointment\')">Appointment format</button><button onclick="api(\'logout\').then(login)">Log out</button><p>'+S.map(s=>'<button onclick="filter=\''+s+'\';draw()" style="'+(s==filter?'':'background:#fff;color:#6b1f2a')+'">'+s+' ('+rows.filter(r=>r.stage==s).length+')</button>').join('')+'</p><input id="s" placeholder="Search name, mobile or post" value="'+esc(q)+'"><div id="list"></div>';s.oninput=()=>{q=s.value;cards()};cards()}
+function cards(){const v=rows.filter(r=>q?[r.data.name,r.data.mobile,r.data.post].join(' ').toLowerCase().includes(q.toLowerCase()):r.stage==filter);
+list.innerHTML=v.map(r=>{const d=r.data,i=r.id;return '<div class="card"><b>'+esc(d.name)+'</b> · '+esc(d.post)+' · '+esc(r.stage)+'<br>'+Object.entries(d).filter(([k,x])=>x&&!['name','post','remark'].includes(k)).map(([k,x])=>esc(k.replace('_',' '))+': '+esc(x)).join(' | ')+(r.has_resume?'<br><a href="/api?a=resume&id='+i+'">Download resume</a>':'')+'<label>Remark<input value="'+esc(d.remark)+'" onchange="save('+i+',null,{remark:this.value})"></label>'+NEXT[r.stage].map(n=>'<button onclick="move('+i+',\''+n+'\')">'+n+'</button>').join('')+(['Selected','Offer Issued','Offer Accepted'].includes(r.stage)?'<button onclick="letter('+i+',\'offer\')">Offer letter</button>':'')+(r.stage=='Joined'?'<button onclick="letter('+i+',\'appointment\')">Appointment letter</button>':'')+'</div>'}).join('')||'<p>No candidates here.</p>'}
+const get=i=>rows.find(r=>r.id==i);
+async function save(i,stage,data){const r=get(i);await api('update',{id:i,stage:stage||r.stage,data});r.stage=stage||r.stage;Object.assign(r.data,data);if(stage)draw()}
+function move(i,n){if(confirm('Move '+get(i).data.name+' to '+n+'?'))save(i,n,{[n.toLowerCase().replace(' ','_')+'_on']:new Date().toLocaleDateString('en-IN')})}
+async function letter(i,k){const r=get(i),d=r.data;const salary=prompt('Monthly salary (Rs.)',d.salary||''),jd=salary&&prompt('Joining date (DD/MM/YYYY)',d.joining_date||d.joined_on||'');if(!salary||!jd)return;
+const w=open('','_blank');const v={...d,salary,joining_date:jd,date:new Date().toLocaleDateString('en-IN')};
+w.document.write('<title>'+esc(k+' letter - '+d.name)+'</title><body style="font:14px/1.6 serif;white-space:pre-wrap;margin:25mm 20mm"><h2 style="text-align:center">TALWARSONS JEWELLERS</h2>'+esc(T[k].replace(/{{(\w+)}}/g,(_,x)=>v[x]||''))+'</body>');w.document.close();w.print();
+await save(i,k=='offer'&&r.stage=='Selected'?'Offer Issued':null,{salary,joining_date:jd})}
+function edit(k){app.innerHTML='<h1>'+k+' letter format</h1><p>Keep the words in {{ }}; they are filled in automatically.</p><textarea id="t" rows="24">'+esc(T[k])+'</textarea><button id="ok">Save</button><button onclick="draw()">Back</button>';ok.onclick=async()=>{await api('template',{k,v:t.value});T[k]=t.value;draw()}}
+load().catch(()=>{});
+</script>
