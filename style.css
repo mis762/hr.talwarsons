@@ -1,0 +1,27 @@
+:root{--m:#6b1f2a;--d:#3d0f17;--g:#c6a15b;--bg:#f6f4f1;--line:#e6e0d8}
+body{font:15px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:#24201e;padding:0 16px 48px}
+main{max-width:980px}
+h1{margin:0 -16px 20px;padding:26px 24px;background:linear-gradient(120deg,var(--d),var(--m));color:#fff;font:600 24px/1.3 Georgia,serif;letter-spacing:.4px;border-bottom:3px solid var(--g);border-radius:0 0 18px 18px}
+h2{color:var(--m);text-align:center}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 18px #3d0f1710;animation:up .35s ease both;transition:box-shadow .2s,transform .2s;overflow-wrap:anywhere}
+div.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px #3d0f171f}
+div.card>b{font-size:18px;color:var(--d)}
+.d{display:inline-block;background:var(--bg);border-radius:8px;padding:3px 10px;margin:6px 6px 0 0;font-size:13px}
+a{color:var(--m);font-weight:600}
+label{font-size:13px;font-weight:600;color:#5d534d}
+input,select,textarea{background:#fff;border:1px solid #d8d0c5;border-radius:10px;padding:11px 12px;margin-top:4px;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:0;border-color:var(--m);box-shadow:0 0 0 3px #6b1f2a22}
+#s{width:100%}textarea{font:14px/1.6 ui-monospace,monospace}
+button{background:var(--m);border:1px solid var(--m);border-radius:10px;padding:9px 16px;font-weight:600;font-size:14px;transition:transform .15s,filter .2s,box-shadow .2s}
+button:hover{filter:brightness(1.15);box-shadow:0 4px 12px #6b1f2a40}
+button:active{transform:scale(.96)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+button:disabled{opacity:.6;cursor:wait}
+main>p>button{border-radius:999px;font-size:13px}
+main>p>button[style]{background:#fff!important;border-color:var(--line)}
+#f{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px 18px}
+#f>label:nth-last-of-type(-n+2),#f>button,#msg,#f>h2{grid-column:1/-1}
+#msg{color:#b3261e;margin:0}
+#l{max-width:380px;margin:32px auto}#l button{width:100%}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
